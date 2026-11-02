@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using Unity.VisualScripting;
@@ -10,9 +11,13 @@ public class InventoryController : MonoBehaviour
 
     public GameObject inventoryPage;
     public GameObject slotPrefab;
+    public GameObject hotbar;
     public int slotAmount;
 
     public GameObject[] itemsPrefabs;
+    Dictionary<int, int> itemsCountCache = new();
+
+    public event Action OnInventoryChanged;
 
     private void Awake()
     {
@@ -38,7 +43,44 @@ public class InventoryController : MonoBehaviour
         //         slot.currentItem = item;
         //     }
         // }
+        RebuildItemCounts();
     }
+
+    public void RebuildItemCounts()
+    {
+        itemsCountCache.Clear();
+        foreach (Transform slotTransform in inventoryPage.transform)
+        {
+            Slot slot = slotTransform.GetComponent<Slot>();
+            if (slot.currentItem != null)
+            {
+                Item item = slot.currentItem.GetComponent<Item>();
+                if (item != null)
+                {
+                    itemsCountCache[item.ID] = itemsCountCache.GetValueOrDefault(item.ID, 0) + item.amount;
+                }
+            }
+
+        }
+
+        foreach (Transform slotTransform in hotbar.transform)
+        {
+            Slot slot = slotTransform.GetComponent<Slot>();
+            if (slot.currentItem != null)
+            {
+                Item item = slot.currentItem.GetComponent<Item>();
+                if (item != null)
+                {
+                    itemsCountCache[item.ID] = itemsCountCache.GetValueOrDefault(item.ID, 0) + item.amount;
+                }
+            }
+
+        }
+
+        OnInventoryChanged?.Invoke();
+    }
+
+    public Dictionary<int, int> GetItemCounts() => itemsCountCache;
 
     public bool AddItem(GameObject itemPrefab)
     {
@@ -55,6 +97,7 @@ public class InventoryController : MonoBehaviour
                 {
                     //Same item, stack them
                     slotItem.AddToStack();
+                    RebuildItemCounts();
                     return true;
                 }
             }
@@ -68,6 +111,7 @@ public class InventoryController : MonoBehaviour
                 GameObject item = Instantiate(itemPrefab, child);
                 item.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
                 slot.currentItem = item;
+                RebuildItemCounts();
                 return true;
             }
         }
@@ -128,5 +172,59 @@ public class InventoryController : MonoBehaviour
                 }
             }
         }
+        RebuildItemCounts();
+    }
+
+    public void RemoveItemFromInventory(int itemID, int amountToRemove)
+    {
+        foreach (Transform slotTransform in inventoryPage.transform)
+        {
+            if (amountToRemove <= 0) break;
+
+            Slot slot = slotTransform.GetComponent<Slot>();
+            if (slot != null && slot.currentItem != null)
+            {
+                Item item = slot.currentItem.GetComponent<Item>();
+
+                if (item != null && item.ID == itemID)
+                {
+                    int removed = Mathf.Min(amountToRemove, item.amount);
+                    item.RemoveFromStack(removed);
+                    amountToRemove -= removed;
+
+                    if (item.amount == 0)
+                    {
+                        Destroy(slot.currentItem);
+                        slot.currentItem = null;
+                    }
+                }
+            }
+        }
+
+        foreach (Transform slotTransform in hotbar.transform)
+        {
+            if (amountToRemove <= 0) break;
+
+            Slot slot = slotTransform.GetComponent<Slot>();
+            if (slot != null && slot.currentItem != null)
+            {
+                Item item = slot.currentItem.GetComponent<Item>();
+
+                if (item != null && item.ID == itemID)
+                {
+                    int removed = Mathf.Min(amountToRemove, item.amount);
+                    item.RemoveFromStack(removed);
+                    amountToRemove -= removed;
+
+                    if (item.amount == 0)
+                    {
+                        Destroy(slot.currentItem);
+                        slot.currentItem = null;
+                    }
+                }
+            }
+        }
+
+        RebuildItemCounts();
     }
 }
