@@ -19,7 +19,7 @@ public class ItemCollect : MonoBehaviour
 
                 if (addItem)
                 {
-                    item.PickUp();
+                    item.ShowPopUp();
                     Destroy(collision.gameObject);
                 }
             }
