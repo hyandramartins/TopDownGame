@@ -97,6 +97,7 @@ public class ItemDragHandle : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
                 GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
             }
         }
+        InventoryController.Instance.RebuildItemCounts();
     }
 
     bool IsWithinInventory(Vector2 mousePosition)
@@ -144,6 +145,7 @@ public class ItemDragHandle : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
         {
             Destroy(gameObject);
         }
+        InventoryController.Instance.RebuildItemCounts();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -168,7 +170,8 @@ public class ItemDragHandle : MonoBehaviour, IBeginDragHandler, IDragHandler, IE
 
         if (inventoryController == null || newItem == null) return;
 
-        foreach (Transform slotTransform in inventoryController.inventoryPage.transform)
+        Transform container = transform.parent;
+        foreach (Transform slotTransform in container.parent)
         {
             Slot slot = slotTransform.GetComponent<Slot>();
             if (slot != null && slot.currentItem == null)
