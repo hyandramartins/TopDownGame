@@ -36,6 +36,8 @@ public class SaveController : MonoBehaviour
         saveData.saveDataInventory = inventory.GetInventoryItems();
         saveData.saveDataHotbar = hotbar.GetHotbarItems();
         saveData.saveDataChest = GetChestsState();
+        saveData.questProgressData = QuestController.Instance.activateQuests;
+        saveData.handinQuestIDs = QuestController.Instance.handinQuestIDs;
 
         File.WriteAllText(saveFilePath, JsonUtility.ToJson(saveData));
     }
@@ -44,7 +46,7 @@ public class SaveController : MonoBehaviour
     {
         List<SaveDataChest> chestStates = new List<SaveDataChest>();
 
-        foreach(Chest chest in chests)
+        foreach (Chest chest in chests)
         {
             SaveDataChest saveDataChest = new SaveDataChest
             {
@@ -67,9 +69,12 @@ public class SaveController : MonoBehaviour
 
             hotbar.SetHotbarItems(saveData.saveDataHotbar);
             LoadChestStates(saveData.saveDataChest);
+
+            QuestController.Instance.LoadQuestProgress(saveData.questProgressData);
+            QuestController.Instance.handinQuestIDs = saveData.handinQuestIDs;
         }
         else
-        { 
+        {
             SaveGame();
             inventory.SetInventoryItems(new List<SaveDataInventory>());
             hotbar.SetHotbarItems(new List<SaveDataInventory>());
@@ -78,7 +83,7 @@ public class SaveController : MonoBehaviour
 
     private void LoadChestStates(List<SaveDataChest> chestStates)
     {
-        foreach(Chest chest in chests)
+        foreach (Chest chest in chests)
         {
             SaveDataChest saveDataChest = chestStates.FirstOrDefault(c => c.chestID == chest.ChestID);
 
