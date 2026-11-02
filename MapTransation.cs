@@ -7,8 +7,9 @@ public class MapTransation : MonoBehaviour
 {
     [SerializeField] private PolygonCollider2D mapEdges;
     [SerializeField] private Direction direction;
+    [SerializeField] private Transform teleportTargetPosition;
     [SerializeField] private float movePlayer;
-    private enum Direction {Up, Down, Left, Right};
+    private enum Direction {Up, Down, Left, Right, Teleport};
     private CinemachineConfiner cinemachineConfiner;
     private void Awake()
     {
@@ -19,14 +20,33 @@ public class MapTransation : MonoBehaviour
     {
         if(collision.gameObject.CompareTag("Player"))
         {
-            cinemachineConfiner.m_BoundingShape2D = mapEdges;
-            UpdatePlayerDirection(collision.gameObject);
+            FadeTransition(collision.gameObject);
         }
+    }
+
+    async void FadeTransition(GameObject player)
+    {       
+            PauseController.SetPause(true);
+
+            await ScreenFader.Instance.FadeOut();
+            
+            cinemachineConfiner.m_BoundingShape2D = mapEdges;
+            UpdatePlayerDirection(player);
+
+            await ScreenFader.Instance.FadeIn();
+
+            PauseController.SetPause(false);
     }
 
     private void UpdatePlayerDirection (GameObject player)
     {
         Vector2 newPosition = player.transform.position;
+
+        if(direction == Direction.Teleport)
+        {
+            player.transform.position = teleportTargetPosition.position;
+            return;
+        }
 
         switch(direction)
         {
