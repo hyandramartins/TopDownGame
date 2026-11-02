@@ -48,7 +48,7 @@ public class Item : MonoBehaviour
         }
     }
 
-    public virtual void PickUp()
+    public virtual void ShowPopUp()
     {
         Sprite ItemImage = GetComponent<Image>().sprite;
         if (ItemPopupController.Instance != null)
@@ -56,6 +56,7 @@ public class Item : MonoBehaviour
             ItemPopupController.Instance.ShowItemPickup(Name, ItemImage);
         }
     }
+    
     public virtual void UseItem()
     {
         Debug.Log("Using item " + Name);
