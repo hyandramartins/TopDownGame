@@ -22,11 +22,22 @@ public class RewardController : MonoBehaviour
                     GiveItemReward(reward.rewardID, reward.amount);
                     break;
                 case RewardType.Ouro:
+                    GiveCoinReward(reward.amount);
                     break;
                 case RewardType.Experiência:
+                    GiveExpReward(reward.amount);
                     break;
             }
         }
+    }
+
+    public void GiveCoinReward(int amount)
+    {
+        CoinManager.Instance.GainCoin(amount);
+    }
+    public void GiveExpReward(int amount)
+    {
+        ExpManager.Instance.GainExperience(amount);
     }
 
     public void GiveItemReward(int itemID, int amount)
