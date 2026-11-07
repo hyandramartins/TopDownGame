@@ -9,46 +9,52 @@ public class MapTransation : MonoBehaviour
     [SerializeField] private Direction direction;
     [SerializeField] private Transform teleportTargetPosition;
     [SerializeField] private float movePlayer;
-    private enum Direction {Up, Down, Left, Right, Teleport};
+    private enum Direction { Up, Down, Left, Right, Teleport };
     private CinemachineConfiner cinemachineConfiner;
+    private SaveController saveController;
     private void Awake()
     {
         cinemachineConfiner = FindAnyObjectByType<CinemachineConfiner>();
+        saveController = FindAnyObjectByType<SaveController>();
     }
 
     void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player"))
         {
             FadeTransition(collision.gameObject);
         }
     }
 
     async void FadeTransition(GameObject player)
-    {       
-            PauseController.SetPause(true);
+    {
+        PauseController.SetPause(true);
 
-            await ScreenFader.Instance.FadeOut();
-            
-            cinemachineConfiner.m_BoundingShape2D = mapEdges;
-            UpdatePlayerDirection(player);
+        await ScreenFader.Instance.FadeOut();
 
-            await ScreenFader.Instance.FadeIn();
+        cinemachineConfiner.m_BoundingShape2D = mapEdges;
+        string areaName = mapEdges.gameObject.name;
 
-            PauseController.SetPause(false);
+        saveController.UnlockArea(mapEdges.gameObject.name);
+
+        UpdatePlayerDirection(player);
+
+        await ScreenFader.Instance.FadeIn();
+
+        PauseController.SetPause(false);
     }
 
-    private void UpdatePlayerDirection (GameObject player)
+    private void UpdatePlayerDirection(GameObject player)
     {
         Vector2 newPosition = player.transform.position;
 
-        if(direction == Direction.Teleport)
+        if (direction == Direction.Teleport)
         {
             player.transform.position = teleportTargetPosition.position;
             return;
         }
 
-        switch(direction)
+        switch (direction)
         {
             case Direction.Up:
                 newPosition.y += movePlayer;
@@ -65,5 +71,5 @@ public class MapTransation : MonoBehaviour
         }
 
         player.transform.position = newPosition;
-    }  
+    }
 }
