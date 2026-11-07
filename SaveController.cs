@@ -3,6 +3,8 @@ using System.IO;
 using Cinemachine;
 using System.Collections.Generic;
 using System.Linq;
+using System;
+using System.Collections;
 
 public class SaveController : MonoBehaviour
 {
@@ -38,6 +40,7 @@ public class SaveController : MonoBehaviour
         saveData.saveDataChest = GetChestsState();
         saveData.questProgressData = QuestController.Instance.activateQuests;
         saveData.handinQuestIDs = QuestController.Instance.handinQuestIDs;
+        saveData.saveDataplayer = StatsPlayer.Instance.GetStatsPlayer();
 
         File.WriteAllText(saveFilePath, JsonUtility.ToJson(saveData));
     }
@@ -58,7 +61,7 @@ public class SaveController : MonoBehaviour
         return chestStates;
     }
     public void LoadGame()
-    {
+    {   //File.Delete(saveFilePath);
         if (File.Exists(saveFilePath))
         {
             SaveData saveData = JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFilePath));
@@ -72,6 +75,9 @@ public class SaveController : MonoBehaviour
 
             QuestController.Instance.LoadQuestProgress(saveData.questProgressData);
             QuestController.Instance.handinQuestIDs = saveData.handinQuestIDs;
+
+            StatsPlayer.Instance.SetStatsPlayer(saveData.saveDataplayer);
+            
         }
         else
         {
@@ -81,6 +87,21 @@ public class SaveController : MonoBehaviour
         }
     }
 
+    public void UnlockArea(string nameArea)
+    {
+        if(!StatsPlayer.Instance.unlockedAreas.Contains(nameArea))
+        {
+            StatsPlayer.Instance.unlockedAreas.Add(nameArea);
+            StartCoroutine(TimeForSave(3));
+        }
+    }
+
+
+    private IEnumerator TimeForSave(int time)
+    {
+        yield return new WaitForSeconds(time);
+        SaveGame();
+    }
     private void LoadChestStates(List<SaveDataChest> chestStates)
     {
         foreach (Chest chest in chests)
