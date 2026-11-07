@@ -58,7 +58,7 @@ public class QuestUIController : MonoBehaviour
                 }
                 GameObject objectiveText = Instantiate(objectiveTextPrefab, objectiveList);
                 TMP_Text objText = objectiveText.GetComponent<TMP_Text>();
-                objText.text = $"{objective.type}\n\t{objective.target} ({objective.currentAmount} / {objective.requiredAmount})";
+                objText.text = $"{objective.type}\n\t{objective.target} ({objective.currentAmount} / {objective.requiredAmount})\n\tRegião sugerida: {objective.region}";
             }
 
             string text = quest.quest.questRewards.Count > 1 ? "Recompensas" : "Recompensa";
@@ -68,7 +68,7 @@ public class QuestUIController : MonoBehaviour
 
             foreach (var reward in quest.quest.questRewards)
             {
-                if (reward.type == RewardType.Item || reward.type == RewardType.Ouro)
+                if (reward.type == RewardType.Item)
                 {
 
                     GameObject itemPrefab = itemDictionary.GetItemPrefab(reward.rewardID);
@@ -91,7 +91,7 @@ public class QuestUIController : MonoBehaviour
                 }
                 else if (reward.type == RewardType.Ouro)
                 {
-                    rewText.text = $"\t{rewardItemName}: {reward.amount}";
+                    rewText.text = $"\t{reward.type}: {reward.amount}";
                 }
             }
         }
