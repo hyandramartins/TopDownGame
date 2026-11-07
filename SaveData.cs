@@ -11,6 +11,7 @@ public class SaveData
     public List<SaveDataChest> saveDataChest;
     public List<QuestProgress> questProgressData;
     public List<string> handinQuestIDs;
+    public SaveDataplayer saveDataplayer;
 }
 
 [System.Serializable]
@@ -19,4 +20,23 @@ public class SaveDataChest
 {
     public string chestID;
     public bool isOpened;
+}
+
+[System.Serializable]
+public class SaveDataplayer
+{
+    public string id;
+
+    public int damage;
+
+    public int level;
+    public int currentExp;
+    public int expToLevel;
+
+    public int maxHealth;
+    public int currentHealth;
+
+    public int coinAmount;
+
+    public List<string> unlockedAreas;
 }
