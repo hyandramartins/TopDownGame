@@ -1,7 +1,8 @@
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class ItemCollect : MonoBehaviour
-{   
+{
     private InventoryController inventory;
     void Start()
     {
@@ -13,7 +14,17 @@ public class ItemCollect : MonoBehaviour
         if (collision.CompareTag("Item"))
         {
             Item item = collision.GetComponent<Item>();
-            if (item != null)
+
+            bool isCoin = InventoryController.Instance.IsCoin(item.ID);
+
+            if (isCoin)
+            {
+                StatsPlayer.Instance.coinAmount++;
+                CoinManager.Instance.UpdateUI();
+                Destroy(collision.gameObject);
+            }
+
+            else if (item != null)
             {
                 bool addItem = inventory.AddItem(collision.gameObject);
 
