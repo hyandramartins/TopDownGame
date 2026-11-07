@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Mathematics;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -8,6 +7,8 @@ public class InventoryController : MonoBehaviour
 {
     public static InventoryController Instance { get; private set; }
     private ItemDictionary itemDictionary;
+    private int minDropDistance = 1;
+    private int maxDropDistance = 3;
 
     public GameObject inventoryPage;
     public GameObject slotPrefab;
@@ -226,5 +227,33 @@ public class InventoryController : MonoBehaviour
         }
 
         RebuildItemCounts();
+    }
+
+    public void DropItemFromEnemy(int itemID, Transform enemyTransform)
+    {
+        int randomAmount = UnityEngine.Random.Range(0, 2);
+        GameObject itemPrefab = itemDictionary.GetItemPrefab(itemID);
+        if (itemPrefab != null)
+        {
+            while (randomAmount > 0)
+            {
+                //Random drop position
+                Vector2 dropOffset = UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(minDropDistance, maxDropDistance);
+                Vector2 dropPosition = (Vector2)enemyTransform.position + dropOffset;
+                //Instantiate drop item
+                GameObject dropItem = Instantiate(itemPrefab, dropPosition, Quaternion.identity);
+
+                dropItem.GetComponent<BounceEffect>().StartBounce();
+                randomAmount--;
+            }
+        }
+    }
+
+    public bool IsCoin(int itemID)
+    {
+        if (itemID == 0)
+            return true;
+        else
+        return false;
     }
 }
