@@ -10,10 +10,12 @@ public class Item : MonoBehaviour
     public int amount = 1;
 
     private TMP_Text amountText;
+    private PlayerHealth playerHealth;
 
     private void Awake()
     {
         amountText = GetComponentInChildren<TMP_Text>();
+        playerHealth = FindAnyObjectByType<PlayerHealth>();
         UpdateQuantityDisplay();
     }
 
@@ -56,9 +58,23 @@ public class Item : MonoBehaviour
             ItemPopupController.Instance.ShowItemPickup(Name, ItemImage);
         }
     }
-    
-    public virtual void UseItem()
+
+    public virtual void UseItem(int id)
     {
-        Debug.Log("Using item " + Name);
+        if (id == 1)
+        {
+            playerHealth.ChangeHealth(1);
+
+            amount--;
+            UpdateQuantityDisplay();
+
+            if (amount <= 0)
+            {
+                Destroy(gameObject);
+            }
+
+            Debug.Log("Using item " + Name);
+        }
+
     }
 }
