@@ -34,8 +34,8 @@ public class WaypointMover : MonoBehaviour
         {
             animator.SetBool("isWalking", false);
 
-            // animator.SetFloat("LastInputX", lastInputX);
-            // animator.SetFloat("LastInputY", lastInputY);
+            animator.SetFloat("LastInputX", lastInputX);
+            animator.SetFloat("LastInputY", lastInputY);
 
             return;
         }
@@ -48,11 +48,11 @@ public class WaypointMover : MonoBehaviour
         Transform target = waypoints[currentWaypoinIndex];
         Vector2 direction = (target.position - transform.position).normalized;
 
-        // if(direction.magnitude > 0f)
-        // {
-        //     lastInputX = direction.x;
-        //     lastInputY = direction.y;
-        // }
+        if(direction.magnitude > 0f)
+        {
+            lastInputX = direction.x;
+            lastInputY = direction.y;
+        }
 
         transform.position = Vector2.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
         animator.SetFloat("InputX", direction.x);
@@ -71,8 +71,8 @@ public class WaypointMover : MonoBehaviour
         animator.SetBool("isWalking", false);
         yield return new WaitForSeconds(waitTime);
 
-        // animator.SetFloat("LastInputX", lastInputX);
-        // animator.SetFloat("LastInputY", lastInputY);
+        animator.SetFloat("LastInputX", lastInputX);
+        animator.SetFloat("LastInputY", lastInputY);
 
         currentWaypoinIndex = loopWaypoints ? (currentWaypoinIndex + 1) % waypoints.Length : Mathf.Min(currentWaypoinIndex + 1, waypoints.Length - 1);
 
