@@ -16,7 +16,7 @@ public class Quest : ScriptableObject
     {
         if (string.IsNullOrEmpty(questID))
         {
-            questID = questID + Guid.NewGuid().ToString();
+            questID = Guid.NewGuid().ToString();
         }
     }
 }
@@ -29,6 +29,7 @@ public class QuestObjective
     public ObjectiveType type;
     public int requiredAmount;
     public int currentAmount;
+    public string region;
 
     public bool IsCompleted => currentAmount >= requiredAmount;
 }
@@ -57,7 +58,8 @@ public class QuestProgress
                 target = obj.target,
                 type = obj.type,
                 requiredAmount = obj.requiredAmount,
-                currentAmount = 0
+                currentAmount = 0,
+                region = obj.region
             });
         }
     }
