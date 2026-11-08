@@ -11,13 +11,16 @@ public class Item : MonoBehaviour
 
     private TMP_Text amountText;
     private PlayerHealth playerHealth;
+    private MovePlayer movePlayer;
 
     private void Awake()
     {
         amountText = GetComponentInChildren<TMP_Text>();
         playerHealth = FindAnyObjectByType<PlayerHealth>();
+        movePlayer = FindAnyObjectByType<MovePlayer>();
         UpdateQuantityDisplay();
     }
+
 
     public void AddToStack(int n = 1)
     {
@@ -74,6 +77,21 @@ public class Item : MonoBehaviour
             }
 
             Debug.Log("Using item " + Name);
+        }
+        else if (id == 2)
+        {   
+
+            if (StatsPlayer.Instance.speed > 6) return;
+
+            movePlayer.GainSpeed(10, 4);
+            amount--;
+
+            UpdateQuantityDisplay();
+
+            if (amount <= 0)
+            {
+                Destroy(gameObject);
+            }
         }
 
     }
