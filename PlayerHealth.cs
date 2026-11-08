@@ -16,12 +16,17 @@ public class PlayerHealth : MonoBehaviour
         StatsPlayer.Instance.currentHealth = Mathf.Clamp(StatsPlayer.Instance.currentHealth + amount, 0, StatsPlayer.Instance.maxHealth);
         textHealthAnimator.Play("TextHealth");
 
-        healthText.text = $"HP: {StatsPlayer.Instance.currentHealth}/{StatsPlayer.Instance.maxHealth}";
+        UpdateUI();
 
         if(StatsPlayer.Instance.currentHealth <= 0)
         {
             gameObject.SetActive(false);
             return;
         }
+    }
+
+    public void UpdateUI()
+    {
+        healthText.text = $"HP: {StatsPlayer.Instance.currentHealth}/{StatsPlayer.Instance.maxHealth}";
     }
 }
