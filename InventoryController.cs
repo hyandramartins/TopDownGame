@@ -231,7 +231,7 @@ public class InventoryController : MonoBehaviour
 
     public void DropItemFromEnemy(int itemID, Transform enemyTransform)
     {
-        int randomAmount = UnityEngine.Random.Range(0, 2);
+        int randomAmount = UnityEngine.Random.Range(1, 2);
         GameObject itemPrefab = itemDictionary.GetItemPrefab(itemID);
         if (itemPrefab != null)
         {
