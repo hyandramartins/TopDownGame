@@ -1,5 +1,5 @@
 using TMPro;
-using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,7 +66,7 @@ public class Item : MonoBehaviour
     {
         if (id == 1)
         {
-            playerHealth.ChangeHealth(1);
+            playerHealth.ChangeHealth(StatsPlayer.Instance.maxHealth);
 
             amount--;
             UpdateQuantityDisplay();
@@ -77,9 +77,11 @@ public class Item : MonoBehaviour
             }
 
             Debug.Log("Using item " + Name);
+
+            QuestController.Instance.CheckInventoryForQuest();
         }
         else if (id == 2)
-        {   
+        {
 
             if (StatsPlayer.Instance.speed > 6) return;
 
@@ -94,5 +96,40 @@ public class Item : MonoBehaviour
             }
         }
 
+        else if (id == 3)
+        {
+
+            playerHealth.ChangeHealth(1);
+
+            amount--;
+            UpdateQuantityDisplay();
+
+            if (amount <= 0)
+            {
+                Destroy(gameObject);
+            }
+
+            Debug.Log("Using item " + Name);
+
+            QuestController.Instance.CheckInventoryForQuest();
+        }
+
+        else if (id == 13)
+        {
+
+            playerHealth.ChangeHealth((int)StatsPlayer.Instance.maxHealth / 2);
+
+            amount--;
+            UpdateQuantityDisplay();
+
+            if (amount <= 0)
+            {
+                Destroy(gameObject);
+            }
+
+            Debug.Log("Using item " + Name);
+
+            QuestController.Instance.CheckInventoryForQuest();
+        }
     }
 }
