@@ -9,16 +9,20 @@ public class EnemyCombat : MonoBehaviour
     public Transform attackPoint;
     public LayerMask playerLayer;
     public Enemy enemy;
-    
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            PlayerHealth playerHealth = collision.gameObject.GetComponent<PlayerHealth>();
-            if (playerHealth != null)
+            // PlayerHealth playerHealth = collision.gameObject.GetComponent<PlayerHealth>();
+            // if (playerHealth != null)
+            // {
+            //     Debug.Log("Player hit by enemy");
+            //     playerHealth.ChangeHealth(-enemy.damage);
+            // }
+            if (enemy.contactDamage)
             {
-                Debug.Log("Player hit by enemy");
-                playerHealth.ChangeHealth(-enemy.damage);
+                Attack();
             }
         }
         else
