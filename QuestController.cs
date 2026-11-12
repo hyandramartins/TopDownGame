@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using System.Linq;
 
 public class QuestController : MonoBehaviour
 {
     public static QuestController Instance { get; private set; }
     public List<QuestProgress> activateQuests = new();
     private QuestUIController questUI;
+    public Quest pendingQuest;
 
     public List<string> handinQuestIDs = new();
     void Awake()
@@ -57,7 +59,7 @@ public class QuestController : MonoBehaviour
             {
                 if (objective.type != ObjectiveType.Eliminar) continue;
 
-                if (objective.objectiveID != enemyID) continue;
+                if (objective.objectiveID.Trim() != enemyID.Trim()) continue;
 
                 if (objective.IsCompleted) continue;
 
@@ -67,6 +69,32 @@ public class QuestController : MonoBehaviour
 
         questUI.UpdateQuestUI();
     }
+
+    // public void RegisterEnemyDefeated(string enemyID)
+    // {
+    //     foreach (QuestProgress quest in activateQuests)
+    //     {
+    //         foreach (QuestObjective objective in quest.objectives)
+    //         {
+    //             Debug.Log("Tipo: " + objective.type);
+    //             Debug.Log("ID: " + objective.objectiveID);
+    //             Debug.Log("Inimigo: " + enemyID);
+    //             Debug.Log("Concluído: " + objective.IsCompleted);
+
+    //             if (objective.type != ObjectiveType.Eliminar) continue;
+    //             if (objective.objectiveID != enemyID) continue;
+    //             if (objective.IsCompleted) continue;
+
+    //             objective.currentAmount++;
+
+    //             Debug.Log("Progresso: " +
+    //                 objective.currentAmount + "/" +
+    //                 objective.requiredAmount);
+    //         }
+    //     }
+
+    //     questUI.UpdateQuestUI();
+    // }
 
     public bool IsQuestCompleted(string questID)
     {
@@ -140,7 +168,6 @@ public class QuestController : MonoBehaviour
     {
         Quest newQuest = ScriptableObject.CreateInstance<Quest>();
 
-        // Informações da missão
         newQuest.questID = Guid.NewGuid().ToString();
         newQuest.questTitle = data.titulo;
         newQuest.questText = data.texto;
@@ -148,7 +175,6 @@ public class QuestController : MonoBehaviour
         newQuest.objectives = new List<QuestObjective>();
         newQuest.questRewards = new List<QuestReward>();
 
-        // Converter objetivos
         foreach (var obj in data.objetivos)
         {
             ObjectiveType type;
@@ -156,7 +182,11 @@ public class QuestController : MonoBehaviour
             if (obj.tipo_objetivo == "Coletar")
                 type = ObjectiveType.Coletar;
             else if (obj.tipo_objetivo == "Combater")
+            {
                 type = ObjectiveType.Eliminar;
+                obj.id_objetivo = obj.alvo;
+            }
+
             else
                 continue;
 
@@ -184,8 +214,15 @@ public class QuestController : MonoBehaviour
             });
         }
 
-        AcceptQuest(newQuest);
+        pendingQuest = newQuest;
 
-        Debug.Log("Missão adicionada: " + newQuest.questTitle);
+        Debug.Log("Missão aguardando aceitação: " + newQuest.questTitle);
+    }
+
+    public void ResetQuest()
+    {
+        activateQuests.Clear();
+        handinQuestIDs.Clear();
+        pendingQuest = null;
     }
 }
