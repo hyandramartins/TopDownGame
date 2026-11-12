@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using System.Collections;
+//using System.Numerics;
 
 public class SaveController : MonoBehaviour
 {
@@ -13,6 +14,9 @@ public class SaveController : MonoBehaviour
     private InventoryController inventory;
     private HotbarController hotbar;
     private Chest[] chests;
+
+    [SerializeField] private PolygonCollider2D initialMap;
+    [SerializeField] private Transform spawnPoint;
 
     void Start()
     {
@@ -38,9 +42,18 @@ public class SaveController : MonoBehaviour
         saveData.saveDataInventory = inventory.GetInventoryItems();
         saveData.saveDataHotbar = hotbar.GetHotbarItems();
         saveData.saveDataChest = GetChestsState();
-        saveData.questProgressData = QuestController.Instance.activateQuests;
+        //saveData.questProgressData = QuestController.Instance.activateQuests;
+        saveData.questProgressData = QuestController.Instance.activateQuests.Select(q => new QuestProgressSaveData(q)).ToList();
         saveData.handinQuestIDs = QuestController.Instance.handinQuestIDs;
         saveData.saveDataplayer = StatsPlayer.Instance.GetStatsPlayer();
+
+        NPC npc = FindObjectsByType<NPC>(FindObjectsSortMode.None)
+            .FirstOrDefault(n => n.questType == QuestType.N8N);
+
+        if (npc != null)
+        {
+            saveData.npcQuestIDs = new List<string>(npc.GeneratedQuestIDs);
+        }
 
         File.WriteAllText(saveFilePath, JsonUtility.ToJson(saveData));
     }
@@ -61,7 +74,8 @@ public class SaveController : MonoBehaviour
         return chestStates;
     }
     public void LoadGame()
-    {   //File.Delete(saveFilePath);
+    {
+        //File.Delete(saveFilePath);
         if (File.Exists(saveFilePath))
         {
             SaveData saveData = JsonUtility.FromJson<SaveData>(File.ReadAllText(saveFilePath));
@@ -73,23 +87,100 @@ public class SaveController : MonoBehaviour
             hotbar.SetHotbarItems(saveData.saveDataHotbar);
             LoadChestStates(saveData.saveDataChest);
 
-            QuestController.Instance.LoadQuestProgress(saveData.questProgressData);
-            QuestController.Instance.handinQuestIDs = saveData.handinQuestIDs;
+            //QuestController.Instance.LoadQuestProgress(saveData.questProgressData);
+            List<QuestProgress> loadedQuests = new List<QuestProgress>();
+
+            if (saveData.questProgressData != null)
+            {
+                foreach (var questData in saveData.questProgressData)
+                {
+                    QuestProgress progress = questData.ToQuestProgress();
+
+                    loadedQuests.Add(progress);
+                }
+            }
+
+            QuestController.Instance.LoadQuestProgress(loadedQuests);
+            //QuestController.Instance.handinQuestIDs = saveData.handinQuestIDs;
+            QuestController.Instance.handinQuestIDs = saveData.handinQuestIDs ?? new List<string>();
 
             StatsPlayer.Instance.SetStatsPlayer(saveData.saveDataplayer);
-            
+
+            NPC npc = FindObjectsByType<NPC>(FindObjectsSortMode.None)
+                .FirstOrDefault(n => n.questType == QuestType.N8N);
+
+            if (npc != null)
+            {
+                npc.LoadGeneratedQuestIDs(saveData.npcQuestIDs);
+            }
+
         }
         else
         {
+            StatsPlayer.Instance.unlockedAreas = new List<string>
+            {
+                "Vila de Elden",
+                "Floresta Sombria"
+            };
             SaveGame();
             inventory.SetInventoryItems(new List<SaveDataInventory>());
             hotbar.SetHotbarItems(new List<SaveDataInventory>());
         }
     }
 
+    public void NewGame()
+    {
+        if (File.Exists(saveFilePath))
+        {
+            File.Delete(saveFilePath);
+        }
+
+        inventory.SetInventoryItems(new List<SaveDataInventory>());
+        hotbar.SetHotbarItems(new List<SaveDataInventory>());
+
+        GameObject player = GameObject.FindWithTag("Player");
+
+        player.transform.position = spawnPoint.position;
+
+        MapTransation mapTransation = FindAnyObjectByType<MapTransation>();
+
+        mapTransation.ResetMap(initialMap);
+
+        StatsPlayer.Instance.ResetStatsPlayer();
+
+        PlayerHealth playerHealth = FindAnyObjectByType<PlayerHealth>();
+        ExpManager expManager = FindAnyObjectByType<ExpManager>();
+
+        playerHealth.UpdateUI();
+        expManager.UpdateUI();
+
+        Chest chest = FindAnyObjectByType<Chest>();
+
+        if (chest != null)
+        {
+            chest.ResetChests();
+        }
+
+        NPC npc = FindObjectsByType<NPC>(FindObjectsSortMode.None).FirstOrDefault(n => n.questType == QuestType.N8N);
+
+        if (npc != null)
+        {
+            npc.ResetGeneratedQuestIDs();
+        }
+
+        QuestController.Instance.ResetQuest();
+        QuestUIController questUI = FindAnyObjectByType<QuestUIController>();
+        questUI.UpdateQuestUI();
+
+        // MenuController menuController = FindAnyObjectByType<MenuController>();
+        // menuController.CloseMenu();
+        SaveGame();
+        LoadGame();
+    }
+
     public void UnlockArea(string nameArea)
     {
-        if(!StatsPlayer.Instance.unlockedAreas.Contains(nameArea))
+        if (!StatsPlayer.Instance.unlockedAreas.Contains(nameArea))
         {
             StatsPlayer.Instance.unlockedAreas.Add(nameArea);
             StartCoroutine(TimeForSave(3));
