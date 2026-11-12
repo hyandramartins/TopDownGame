@@ -45,20 +45,21 @@ public class QuestUIController : MonoBehaviour
 
             foreach (var objective in quest.objectives)
             {
-                if (objective.type == ObjectiveType.Coletar)
-                {
-                    if (int.TryParse(objective.objectiveID, out int itemID))
-                    {
-                        GameObject itemPrefab = itemDictionary.GetItemPrefab(itemID);
-                        if (itemPrefab != null)
-                        {
-                            objective.target = itemPrefab.name;
-                        }
-                    }
-                }
+                // if (objective.type == ObjectiveType.Coletar)
+                // {
+                //     if (int.TryParse(objective.objectiveID, out int itemID))
+                //     {
+                //         GameObject itemPrefab = itemDictionary.GetItemPrefab(itemID);
+                //         if (itemPrefab != null)
+                //         {
+                //             objective.target = itemPrefab.name;
+                //         }
+                //     }
+                // }
+
                 GameObject objectiveText = Instantiate(objectiveTextPrefab, objectiveList);
                 TMP_Text objText = objectiveText.GetComponent<TMP_Text>();
-                objText.text = $"{objective.type}\n\t{objective.target} ({objective.currentAmount} / {objective.requiredAmount})\n\tRegião sugerida: {objective.region}";
+                objText.text = $"{objective.type}\n\t{objective.target} ({objective.currentAmount} / {objective.requiredAmount})\n\tRegião Sugerida: {objective.region}";
             }
 
             string text = quest.quest.questRewards.Count > 1 ? "Recompensas" : "Recompensa";
