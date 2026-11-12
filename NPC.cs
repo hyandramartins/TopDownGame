@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,10 +11,13 @@ public class NPC : MonoBehaviour, InteractableInterface
     private DialogueController dialogueUI;
     private int dialogueIndex;
     private bool isTyping, isDialogueActive;
+    public QuestType questType;
+    private List<string> generatedQuestIDs = new List<string>();
 
     private enum QuestState { NotStarted, InProgress, Completed }
     private QuestState questState = QuestState.NotStarted;
 
+    private bool isGeneratingQuest;
     private void Start()
     {
         dialogueUI = DialogueController.Instance;
@@ -24,6 +29,7 @@ public class NPC : MonoBehaviour, InteractableInterface
 
     public void Interact()
     {
+        if (isGeneratingQuest) return;
         //No dialogue data or game is paused and dialogue is active
         if (dialogueData == null || PauseController.IsGamePaused && !isDialogueActive)
         {
@@ -69,22 +75,26 @@ public class NPC : MonoBehaviour, InteractableInterface
 
     private void SysncQuestState()
     {
-        if (dialogueData.quest == null) return;
+        foreach (string questID in generatedQuestIDs)
+        {
+            if (QuestController.Instance.IsQuestCompleted(questID) &&
+                !QuestController.Instance.IsQuestHandedIn(questID))
+            {
+                questState = QuestState.Completed;
+                return;
+            }
+        }
 
-        string questID = dialogueData.quest.questID;
+        foreach (string questID in generatedQuestIDs)
+        {
+            if (QuestController.Instance.IsQuestActive(questID))
+            {
+                questState = QuestState.InProgress;
+                return;
+            }
+        }
 
-        if (QuestController.Instance.IsQuestCompleted(questID) || QuestController.Instance.IsQuestHandedIn(questID))
-        {
-            questState = QuestState.Completed;
-        }
-        else if (QuestController.Instance.IsQuestActive(questID))
-        {
-            questState = QuestState.InProgress;
-        }
-        else
-        {
-            questState = QuestState.NotStarted;
-        }
+        questState = QuestState.NotStarted;
     }
 
     void NextLine()
@@ -94,6 +104,7 @@ public class NPC : MonoBehaviour, InteractableInterface
             StopAllCoroutines();
             dialogueUI.SetDialogueText(dialogueData.dialogueLines[dialogueIndex]);
             isTyping = false;
+            return;
         }
 
         //Clear Choices
@@ -160,8 +171,65 @@ public class NPC : MonoBehaviour, InteractableInterface
     {
         if (givesQuest)
         {
-            QuestController.Instance.AcceptQuest(dialogueData.quest);
-            questState = QuestState.InProgress;
+            if (questType == QuestType.N8N)
+            {
+                if (QuestController.Instance.activateQuests.Count >= 3)
+                {
+                    Debug.Log("Jogador possui 3 quest");
+                    dialogueUI.ClearChoices();
+                    dialogueUI.SetDialogueText("Calma lá! Você precisa concluir algumas tarefas antes de pegar mais!");
+                    return;
+                }
+
+                QuestN8N questN8N = FindAnyObjectByType<QuestN8N>();
+
+                if (questN8N == null)
+                {
+                    Debug.LogError("QuestN8N não encontrado na cena!");
+                    return;
+                }
+
+                Debug.Log("N8N fazendo mission");
+                isGeneratingQuest = true;
+
+                dialogueUI.ClearChoices();
+                dialogueUI.SetDialogueText("Aguarde, Kortai! Estou verificando a agenda...");
+
+                questN8N.GenerateQuest((generatedQuest) =>
+                {
+                    isGeneratingQuest = false;
+                    if (generatedQuest == null)
+                    {
+                        Debug.LogError("Unity não recebeu a resposta do n8n");
+                        return;
+                    }
+
+                    QuestController.Instance.AcceptQuest(generatedQuest);
+
+                    generatedQuestIDs.Add(generatedQuest.questID);
+                    QuestController.Instance.pendingQuest = null;
+
+                    questState = QuestState.InProgress;
+
+                    FindAnyObjectByType<SaveController>()?.SaveGame();
+
+                    dialogueIndex = nextIndex;
+                    dialogueUI.ClearChoices();
+                    DisplayCurrentLine();
+
+                    Debug.Log("Missão aceita: " + generatedQuest.questTitle);
+                });
+
+                return;
+            }
+            else if (questType == QuestType.Unity)
+            {
+                if (dialogueData.quest != null)
+                {
+                    QuestController.Instance.AcceptQuest(dialogueData.quest);
+                    questState = QuestState.InProgress;
+                }
+            }
         }
 
         dialogueIndex = nextIndex;
@@ -177,9 +245,27 @@ public class NPC : MonoBehaviour, InteractableInterface
 
     public void EndDialogue()
     {
-        if(questState == QuestState.Completed && !QuestController.Instance.IsQuestHandedIn(dialogueData.quest.questID))
+        if (questState == QuestState.Completed)
         {
-            HandleQuestCompletion(dialogueData.quest);
+            foreach (string questID in generatedQuestIDs)
+            {
+                if (!QuestController.Instance.IsQuestCompleted(questID))
+                    continue;
+
+                if (QuestController.Instance.IsQuestHandedIn(questID))
+                    continue;
+
+                QuestProgress progress = QuestController.Instance.activateQuests
+                    .Find(q => q.QuestID == questID);
+
+                if (progress != null)
+                {
+                    RewardController.Instance.GiveQuestReward(progress.quest);
+                    QuestController.Instance.HandInQuest(questID);
+                    SysncQuestState();
+                    break;
+                }
+            }
         }
 
         StopAllCoroutines();
@@ -189,9 +275,18 @@ public class NPC : MonoBehaviour, InteractableInterface
         PauseController.SetPause(false);
     }
 
-    void HandleQuestCompletion(Quest quest)
+    public List<string> GeneratedQuestIDs => generatedQuestIDs;
+
+    public void LoadGeneratedQuestIDs(List<string> questIDs)
     {
-        RewardController.Instance.GiveQuestReward(quest);
-        QuestController.Instance.HandInQuest(quest.questID);
+        generatedQuestIDs = questIDs ?? new List<string>();
+        SysncQuestState();
+    }
+
+    public void ResetGeneratedQuestIDs()
+    {
+        generatedQuestIDs.Clear();
     }
 }
+
+public enum QuestType { N8N, Unity }
