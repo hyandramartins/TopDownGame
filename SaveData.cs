@@ -9,9 +9,11 @@ public class SaveData
     public List<SaveDataInventory> saveDataInventory;
     public List<SaveDataInventory> saveDataHotbar;
     public List<SaveDataChest> saveDataChest;
-    public List<QuestProgress> questProgressData;
+    //public List<QuestProgress> questProgressData;
+    public List<QuestProgressSaveData> questProgressData;
     public List<string> handinQuestIDs;
     public SaveDataplayer saveDataplayer;
+    public List<string> npcQuestIDs;
 }
 
 [System.Serializable]
