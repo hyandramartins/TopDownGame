@@ -32,7 +32,7 @@ public class PlayerCombat : MonoBehaviour
         if (enemies.Length > 0)
         {
             enemies[0].GetComponentInParent<EnemyHealth>().ChangeHealth(-StatsPlayer.Instance.damage);
-            if(enemies[0].GetComponentInParent<EnemyKnockback>())
+            if (enemies[0].GetComponentInParent<EnemyKnockback>())
             {
                 enemies[0].GetComponentInParent<EnemyKnockback>().KnockBack(transform, StatsPlayer.Instance.knockbackForce, StatsPlayer.Instance.knockbackTime, StatsPlayer.Instance.stunTime);
             }
@@ -41,6 +41,8 @@ public class PlayerCombat : MonoBehaviour
 
     public void FinishAttacking()
     {
+        Debug.Log("Finalizando ataque!");
+        Debug.Log("isAttacking antes: " + animator.GetBool("isAttacking"));
         animator.SetBool("isAttacking", false);
     }
 
