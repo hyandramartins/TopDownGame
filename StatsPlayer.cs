@@ -18,7 +18,7 @@ public class StatsPlayer : MonoBehaviour
     public float stunTime;
 
     [Header("Movement Stats")]
-    public int speed;
+    public float speed;
 
     [Header("Health Stats")]
     public int maxHealth;
@@ -81,5 +81,21 @@ public class StatsPlayer : MonoBehaviour
 
         coinAmount = data.coinAmount;
         unlockedAreas = data.unlockedAreas ?? new List<string>();
+    }
+
+    public void ResetStatsPlayer()
+    {
+        id = Guid.NewGuid().ToString();
+        damage = 1;
+
+        maxHealth = 5;
+        currentHealth = 5;
+
+        level = 1;
+        currentExp = 0;
+        expToLevel = 10;
+
+        coinAmount = 0;
+        unlockedAreas = new List<string>{"Vila de Elden", "Floresta Sombria"};
     }
 }
