@@ -21,5 +21,6 @@ public class Enemy : ScriptableObject
     public int itemDropID;
 
     public bool chasingPlayer;
+    public bool contactDamage;
 
 }
