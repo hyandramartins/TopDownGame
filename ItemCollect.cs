@@ -1,4 +1,3 @@
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class ItemCollect : MonoBehaviour
@@ -21,7 +20,8 @@ public class ItemCollect : MonoBehaviour
             {
                 StatsPlayer.Instance.coinAmount++;
                 CoinManager.Instance.UpdateUI();
-                Destroy(collision.gameObject);
+    
+                collision.gameObject.SetActive(false);
             }
 
             else if (item != null)
@@ -31,7 +31,7 @@ public class ItemCollect : MonoBehaviour
                 if (addItem)
                 {
                     item.ShowPopUp();
-                    Destroy(collision.gameObject);
+                    collision.gameObject.SetActive(false);
                 }
             }
         }
