@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
+using System;
 
 public class QuestN8N : MonoBehaviour
 {
@@ -14,14 +15,14 @@ public class QuestN8N : MonoBehaviour
         public List<string> areas_desbloqueadas;
     }
 
-    private void Start()
+    public void GenerateQuest(Action<Quest> onQuestGenerated)
     {
-        StartCoroutine(SendRequest());
+        StartCoroutine(SendRequest(onQuestGenerated));
     }
 
-    private string url = "https://n8n.incluc0de.com.br/webhook-test/UnityQuest";
+    private string url = "https://n8n.incluc0de.com.br/webhook/UnityQuest";
 
-    public IEnumerator SendRequest()
+    public IEnumerator SendRequest(Action<Quest> onQuestGenerated)
     {
         string json = CreatePlayerProgressJSON();
 
@@ -47,9 +48,11 @@ public class QuestN8N : MonoBehaviour
                 QuestResponse.QuestData quest = JsonUtility.FromJson<QuestResponse.QuestData>(response);
 
                 QuestController.Instance.AddGeneratedQuest(quest);
+                onQuestGenerated?.Invoke(QuestController.Instance.pendingQuest);
             }
             else
-            {
+            {   
+                onQuestGenerated?.Invoke(null);
                 Debug.LogError(request.error);
             }
         }
@@ -81,12 +84,14 @@ public class QuestN8N : MonoBehaviour
         player.id_jogador = StatsPlayer.Instance.id;
         player.nivel = StatsPlayer.Instance.level;
         player.areas_desbloqueadas = StatsPlayer.Instance.unlockedAreas;
-        player.areas_desbloqueadas = new List<string>()
-        {
-             "Vila de Elden",
-             "Floresta Sombria",
-            "Cavernas de Pedra"
-        };
+        // player.areas_desbloqueadas = new List<string>()
+        // {
+        //      "Vila de Elden",
+        //      "Floresta Sombria",
+        //      "Montanhas Rochosas",
+        //      "Caverna Sombria",
+        //      "Ruínas Antigas"
+        // };
 
         return JsonUtility.ToJson(player);
     }
