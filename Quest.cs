@@ -64,10 +64,31 @@ public class QuestProgress
         }
     }
 
+    public QuestProgress(Quest quest, List<QuestObjective> savedObjectives)
+    {
+        this.quest = quest;
+        objectives = new List<QuestObjective>();
+
+        foreach (var obj in savedObjectives)
+        {
+            objectives.Add(new QuestObjective
+            {
+                objectiveID = obj.objectiveID,
+                target = obj.target,
+                type = obj.type,
+                requiredAmount = obj.requiredAmount,
+                currentAmount = obj.currentAmount,
+                region = obj.region
+            });
+        }
+    }
+
     public bool IsCompleted => objectives.TrueForAll(o => o.IsCompleted);
 
     public string QuestID => quest.questID;
 }
+
+
 
 [System.Serializable]
 public class QuestReward
@@ -77,4 +98,4 @@ public class QuestReward
     public int amount = 1;
 }
 
-public enum RewardType { Item, Ouro, Experiência}
+public enum RewardType { Item, Ouro, Experiência }
