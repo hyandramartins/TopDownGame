@@ -67,7 +67,7 @@ public class ExpManager : MonoBehaviour
     {
         expSlider.maxValue = StatsPlayer.Instance.expToLevel;
         expSlider.value = StatsPlayer.Instance.currentExp;
-        currentLevelText.text = "Level: " + StatsPlayer.Instance.level;
+        currentLevelText.text = "Level " + StatsPlayer.Instance.level;
     }
 
 }
