@@ -9,7 +9,7 @@ public class EnemyHealth : MonoBehaviour
     public static event MonsterDefeated OnMonsterDefeated;
 
     private void Start()
-    {   
+    {
         currentHealth = enemy.maxHealth;
     }
     public void ChangeHealth(int amount)
@@ -20,14 +20,22 @@ public class EnemyHealth : MonoBehaviour
 
         if (currentHealth <= 0)
         {
+            gameObject.SetActive(false);
             isDead = true;
             Debug.Log("Inimigo derrotado! XP: " + enemy.expReward);
             OnMonsterDefeated?.Invoke(enemy.expReward);
 
             QuestController.Instance.RegisterEnemyDefeated(enemy.enemyID);
 
-            gameObject.SetActive(false);
             InventoryController.Instance.DropItemFromEnemy(enemy.itemDropID, gameObject.transform);
+
         }
+    }
+
+    public void RespawEnemy()
+    {
+        currentHealth = enemy.maxHealth;
+        isDead = false;
+        gameObject.SetActive(true);
     }
 }
