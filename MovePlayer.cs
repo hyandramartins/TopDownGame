@@ -1,7 +1,5 @@
 using System;
 using System.Collections;
-using UnityEditor.Callbacks;
-using UnityEditor.Rendering.LookDev;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +15,7 @@ public class MovePlayer : MonoBehaviour
     {
         if (context.performed)
         {
+            Debug.Log("Ataque iniciado!");
             playerCombat.Attack();
         }
     }
@@ -57,8 +56,12 @@ public class MovePlayer : MonoBehaviour
 
         moveInput = context.ReadValue<Vector2>();
         //Debug.Log(moveInput);
-        animatorPlayer.SetFloat("InputX", moveInput.x);
-        animatorPlayer.SetFloat("InputY", moveInput.y);
+        if (moveInput != Vector2.zero)
+        {
+            animatorPlayer.SetFloat("InputX", moveInput.x);
+            animatorPlayer.SetFloat("InputY", moveInput.y);
+        }
+
         //moveInput = context.ReadValue<Vector2>().normalized; 
     }
 
@@ -69,12 +72,28 @@ public class MovePlayer : MonoBehaviour
         animatorPlayer.SetFloat("LastInputY", moveInput.y);
     }
 
+
+
     public void Knockback(Transform enemy, float force, float stunTime)
     {
         isKnockedBack = true;
         Vector2 direction = (transform.position - enemy.position).normalized;
         rigidbodyPlayer.linearVelocity = direction * force;
         StartCoroutine(KnockbackCounter(stunTime));
+    }
+
+    public void GainSpeed(int timeSpeed, int speedAmount)
+    {
+        float speed = StatsPlayer.Instance.speed;
+        StatsPlayer.Instance.speed += speedAmount;
+
+        StartCoroutine(SpeedCounter(timeSpeed, speed));
+    }
+
+    IEnumerator SpeedCounter(float timeSpeed, float speed)
+    {
+        yield return new WaitForSeconds(timeSpeed);
+        StatsPlayer.Instance.speed = speed;
     }
 
     IEnumerator KnockbackCounter(float time)
