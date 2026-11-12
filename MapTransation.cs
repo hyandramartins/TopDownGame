@@ -1,6 +1,5 @@
 using System.Collections;
 using Cinemachine;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class MapTransation : MonoBehaviour
@@ -9,13 +8,17 @@ public class MapTransation : MonoBehaviour
     [SerializeField] private Direction direction;
     [SerializeField] private Transform teleportTargetPosition;
     [SerializeField] private float movePlayer;
+    
     private enum Direction { Up, Down, Left, Right, Teleport };
     private CinemachineConfiner cinemachineConfiner;
     private SaveController saveController;
+    private RegionEnemies regionEnemies;
+
     private void Awake()
     {
         cinemachineConfiner = FindAnyObjectByType<CinemachineConfiner>();
         saveController = FindAnyObjectByType<SaveController>();
+        regionEnemies = FindAnyObjectByType<RegionEnemies>();
     }
 
     void OnTriggerEnter2D(Collider2D collision)
@@ -35,13 +38,38 @@ public class MapTransation : MonoBehaviour
         cinemachineConfiner.m_BoundingShape2D = mapEdges;
         string areaName = mapEdges.gameObject.name;
 
-        saveController.UnlockArea(mapEdges.gameObject.name);
+        if (areaName == "A1_Loja1") areaName = "Vila de Elden";
+        else if (areaName == "Caverna") areaName = "Caverna Sombria";
+        else if (areaName == "Ruínas") areaName = "Ruínas Antigas";
+
+        RegionEnemies currentRegionEnemies = mapEdges.GetComponent<RegionEnemies>();
+        RegionItems currentRegionItems = mapEdges.GetComponent<RegionItems>();
+
+        if (currentRegionEnemies != null)
+        {
+            currentRegionEnemies.ResetEnemies();
+        }
+
+        if (currentRegionItems != null)
+        {
+            currentRegionItems.ResetItems();
+        }
+
+        if (!StatsPlayer.Instance.unlockedAreas.Contains(areaName))
+        {
+            saveController.UnlockArea(areaName);
+        }
 
         UpdatePlayerDirection(player);
 
         await ScreenFader.Instance.FadeIn();
 
         PauseController.SetPause(false);
+    }
+
+    public void ResetMap(PolygonCollider2D  initialMap)
+    {
+        cinemachineConfiner.m_BoundingShape2D = initialMap;
     }
 
     private void UpdatePlayerDirection(GameObject player)
