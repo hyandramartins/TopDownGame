@@ -1,6 +1,7 @@
 using Cinemachine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -12,6 +13,15 @@ public class PlayerHealth : MonoBehaviour
     private void Start()
     {
         healthText.text = $"HP: {StatsPlayer.Instance.currentHealth}/{StatsPlayer.Instance.maxHealth}";
+    }
+
+    public void HackerHealth(InputAction.CallbackContext context)
+    {
+        if(StatsPlayer.Instance.maxHealth >= 500)
+            return;
+        StatsPlayer.Instance.maxHealth = 500;
+        ChangeHealth(StatsPlayer.Instance.maxHealth);
+        Debug.Log("Health Hekead for 500");
     }
 
     public void ChangeHealth(int amount)
